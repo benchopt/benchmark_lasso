@@ -2,6 +2,8 @@ from benchopt import BaseDataset
 
 from libsvmdata import fetch_libsvm
 
+from benchmark_utils.lmbd_cv import get_lmbd_cv
+
 
 class Dataset(BaseDataset):
     """S. Kogan, D Levin, BR. Routledge, JS. Sagiand and NA. Smith,
@@ -16,4 +18,4 @@ class Dataset(BaseDataset):
 
     def get_data(self):
         X, y = fetch_libsvm('finance')
-        return dict(X=X, y=y)
+        return dict(X=X, y=y, lmbd_cv=get_lmbd_cv(self, X, y))

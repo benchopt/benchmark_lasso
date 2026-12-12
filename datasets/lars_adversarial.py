@@ -2,6 +2,8 @@ import numpy as np
 
 from benchopt import BaseDataset
 
+from benchmark_utils.lmbd_cv import get_lmbd_cv
+
 
 class Dataset(BaseDataset):
     """Adversarial example of Mairal and Yu, 'Complexity Analysis
@@ -18,4 +20,4 @@ class Dataset(BaseDataset):
         tri = 2 * np.triu(np.ones([self.n_samples, self.n_samples]))
         X = tri * diago - np.diag(diago)
 
-        return dict(X=X, y=y)
+        return dict(X=X, y=y, lmbd_cv=get_lmbd_cv(self, X, y))

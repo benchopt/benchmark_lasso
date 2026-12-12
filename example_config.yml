@@ -1,5 +1,5 @@
 objective:
-  - Lasso Regression[fit_intercept=False,reg=0.1]
+  - Lasso Regression[fit_intercept=False,lmbd=1]
 
 dataset: # dataset to run benchmark on
   - leukemia

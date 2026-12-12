@@ -4,6 +4,8 @@ import numpy as np
 from sklearn.datasets import fetch_openml
 from sklearn.preprocessing import LabelBinarizer
 
+from benchmark_utils.lmbd_cv import get_lmbd_cv
+
 
 class Dataset(BaseDataset):
 
@@ -28,6 +30,6 @@ class Dataset(BaseDataset):
         # openml now gives integer features.
         X = X.to_numpy(dtype=np.float64)
         y = LabelBinarizer().fit_transform(y)[:, 0].astype(np.float64)
-        data = dict(X=X, y=y)
+        data = dict(X=X, y=y, lmbd_cv=get_lmbd_cv(self, X, y))
 
         return data

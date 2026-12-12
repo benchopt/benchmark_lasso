@@ -3,6 +3,8 @@ from benchopt import BaseDataset
 from sklearn.datasets import fetch_openml
 import numpy as np
 
+from benchmark_utils.lmbd_cv import get_lmbd_cv
+
 
 class Dataset(BaseDataset):
     name = "MEG"
@@ -24,4 +26,4 @@ class Dataset(BaseDataset):
 
     def get_data(self):
         X, y = self._load_meg_data()
-        return dict(X=X, y=y)
+        return dict(X=X, y=y, lmbd_cv=get_lmbd_cv(self, X, y))

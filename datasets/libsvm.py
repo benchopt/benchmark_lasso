@@ -3,6 +3,8 @@ from benchopt import BaseDataset
 from libsvmdata import fetch_libsvm
 from sklearn.preprocessing import StandardScaler
 
+from benchmark_utils.lmbd_cv import get_lmbd_cv
+
 
 class Dataset(BaseDataset):
 
@@ -28,6 +30,6 @@ class Dataset(BaseDataset):
             scaler = StandardScaler()
             X = scaler.fit_transform(X)
 
-        data = dict(X=X, y=y)
+        data = dict(X=X, y=y, lmbd_cv=get_lmbd_cv(self, X, y))
 
         return data
