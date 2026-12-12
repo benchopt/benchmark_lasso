@@ -1,5 +1,6 @@
 from benchopt import BaseDataset
 
+import numpy as np
 from sklearn.datasets import fetch_openml
 from sklearn.preprocessing import LabelBinarizer
 
@@ -24,8 +25,9 @@ class Dataset(BaseDataset):
         # leukemia  data with train + test data (72 samples) and not just
         # the training set.
         X, y = fetch_openml("leukemia", return_X_y=True, parser="auto")
-        X = X.to_numpy()
-        y = LabelBinarizer().fit_transform(y)[:, 0].astype(X.dtype)
+        # openml now gives integer features.
+        X = X.to_numpy(dtype=np.float64)
+        y = LabelBinarizer().fit_transform(y)[:, 0].astype(np.float64)
         data = dict(X=X, y=y)
 
         return data
