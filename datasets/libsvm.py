@@ -6,7 +6,7 @@ from sklearn.preprocessing import StandardScaler
 from benchmark_utils.lmbd_cv import get_lmbd_cv
 
 # The sparse datasets, with many features.
-LARGE_SPARSE = ["rcv1.binary"]
+LARGE_SPARSE = ["rcv1.binary", "finance-tf-idf", "news20.binary"]
 
 
 class Dataset(BaseDataset):
@@ -14,7 +14,10 @@ class Dataset(BaseDataset):
     name = "libsvm"
 
     parameters = {
-        'dataset': ["bodyfat", "leukemia", "rcv1.binary", "YearPredictionMSD"],
+        'dataset': [
+            "bodyfat", "leukemia", "rcv1.binary", "YearPredictionMSD",
+            "finance-tf-idf", "news20.binary"
+        ],
     }
 
     install_cmd = 'conda'

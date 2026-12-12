@@ -9,7 +9,6 @@ class Solver(BaseSolver):
     name = "L-BFGS-B"
 
     sampling_strategy = 'iteration'
-    support_sparse = False
     references = [
         'R. H. Byrd, P. Lu and J. Nocedal, '
         '"A Limited Memory Algorithm for Bound Constrained Optimization", '

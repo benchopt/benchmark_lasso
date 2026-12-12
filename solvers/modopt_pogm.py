@@ -23,7 +23,6 @@ class Solver(BaseSolver):
     ]
 
     def skip(self):
-        # the 1 / L stepsize is not valid for the intercept
         sparse_X = getattr(self.dataset_, "sparse", False)
         if sparse_X and self.objective_.fit_intercept:
             return "modopt doesn't support sparse X and fit_intercept"
@@ -61,7 +60,11 @@ class Solver(BaseSolver):
         if sparse.issparse(self.X):
             L = sparse.linalg.svds(self.X, k=1)[1][0] ** 2
         else:
-            L = np.linalg.norm(self.X, ord=2) ** 2
+            # With a column of ones for the intercept (dense X only).
+            A = self.X
+            if self.fit_intercept:
+                A = np.c_[A, np.ones(A.shape[0])]
+            L = np.linalg.norm(A, ord=2) ** 2
 
         self.pogm = POGM(
             x=self.var_init,  # this is the coefficient w
