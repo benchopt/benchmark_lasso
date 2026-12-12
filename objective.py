@@ -8,16 +8,12 @@ class Objective(BaseObjective):
     """L1 regularized linear regression.
     """
     name = "Lasso Regression"
-    min_benchopt_version = "1.7"
+    min_benchopt_version = "1.11"
 
     parameters = {
         'fit_intercept': [True, False],
         'reg': [.5, .1, .05],
     }
-
-    def __init__(self, reg=.1, fit_intercept=False):
-        self.reg = reg
-        self.fit_intercept = fit_intercept
 
     def set_data(self, X, y):
         self.X, self.y = X, y

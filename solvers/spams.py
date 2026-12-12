@@ -1,10 +1,8 @@
 from benchopt import BaseSolver
-from benchopt import safe_import_context
 
-with safe_import_context() as import_ctx:
-    import scipy
-    import numpy as np
-    from spams import lasso, fistaFlat
+import scipy
+import numpy as np
+from spams import lasso, fistaFlat
 
 
 class Solver(BaseSolver):
@@ -16,10 +14,10 @@ class Solver(BaseSolver):
     install_cmd = 'conda'
     requirements = ['python-spams']
 
-    def skip(self, X, y, lmbd, fit_intercept):
-        if fit_intercept:
-            return True, f"{self.name} does not work with fit_intercept"
-        return False, None
+    def skip(self):
+        if self.objective_.fit_intercept:
+            return f"{self.name} does not work with fit_intercept"
+        return None
 
     def set_objective(self, X, y, lmbd, fit_intercept):
         self.X, self.y, self.lmbd = X, y, lmbd

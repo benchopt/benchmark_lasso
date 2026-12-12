@@ -1,10 +1,7 @@
 from benchopt import BaseDataset
-from benchopt import safe_import_context
 
-
-with safe_import_context() as import_ctx:
-    from sklearn.datasets import fetch_openml
-    import numpy as np
+from sklearn.datasets import fetch_openml
+import numpy as np
 
 
 class Dataset(BaseDataset):
@@ -26,9 +23,5 @@ class Dataset(BaseDataset):
         return X, y
 
     def get_data(self):
-        try:
-            X, y = self.X, self.y
-        except AttributeError:
-            X, y = self._load_meg_data()
-            self.X, self.y = X, y
+        X, y = self._load_meg_data()
         return dict(X=X, y=y)

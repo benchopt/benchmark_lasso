@@ -12,13 +12,10 @@ class Dataset(BaseDataset):
         'n_samples': [100],
     }
 
-    def __init__(self, n_samples=10):
-        self.n_samples = n_samples
-        self.diago = np.logspace(-3, -8, n_samples) / n_samples
-
     def get_data(self):
+        diago = np.logspace(-3, -8, self.n_samples) / self.n_samples
         y = np.ones(self.n_samples)
         tri = 2 * np.triu(np.ones([self.n_samples, self.n_samples]))
-        X = tri * self.diago - np.diag(self.diago)
+        X = tri * diago - np.diag(diago)
 
         return dict(X=X, y=y)

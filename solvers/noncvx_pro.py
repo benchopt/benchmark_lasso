@@ -1,12 +1,10 @@
 from benchopt import BaseSolver
-from benchopt import safe_import_context
 from benchopt.stopping_criterion import SufficientDescentCriterion
 
-with safe_import_context() as import_ctx:
-    import numpy as np
-    from numpy.linalg import norm
-    import scipy.optimize as sciop
-    from scipy.sparse import issparse
+import numpy as np
+from numpy.linalg import norm
+import scipy.optimize as sciop
+from scipy.sparse import issparse
 
 
 class Solver(BaseSolver):
@@ -27,10 +25,10 @@ class Solver(BaseSolver):
             if issparse(self.C):
                 self.C = self.C.toarray()
 
-    def skip(self, X, y, lmbd, fit_intercept):
-        if fit_intercept:
-            return True, f"{self.name} does not handle fit_intercept"
-        return False, None
+    def skip(self):
+        if self.objective_.fit_intercept:
+            return f"{self.name} does not handle fit_intercept"
+        return None
 
     def run(self, n_iter):
         # implementation from: https://github.com/gpeyre/numerical-tours/blob/
