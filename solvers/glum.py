@@ -36,9 +36,8 @@ class Solver(BaseSolver):
         warnings.filterwarnings('ignore', category=ConvergenceWarning)
 
     def skip(self):
-        # glum instantiates a Hessian of size (n_features, n_features)
-        if self.objective_.get_objective()["X"].shape[1] > 20_000:
-            return "glum does not support n_features >= 20000"
+        if getattr(self.dataset_, "large", False):
+            return "glum forms a dense n_features x n_features hessian"
         return None
 
     def run(self, tol):

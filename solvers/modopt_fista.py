@@ -25,8 +25,8 @@ class Solver(BaseSolver):
     ]
 
     def skip(self):
-        X = self.objective_.get_objective()["X"]
-        if sparse.issparse(X) and self.objective_.fit_intercept:
+        sparse_X = getattr(self.dataset_, "sparse", False)
+        if sparse_X and self.objective_.fit_intercept:
             return "modopt doesn't support sparse X and fit_intercept"
         return None
 
