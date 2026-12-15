@@ -38,3 +38,5 @@ def check_test_solver_run(solver_class):
     gpu_solvers = ("cuml", "torch-fista")
     if solver_class.name.lower() in gpu_solvers and get_cuda_version() is None:
         pytest.xfail(f"{solver_class.name} needs a GPU.")
+    if solver_class.name.lower() == "spams" and sys.platform == "darwin":
+        pytest.skip("spams-bin hangs in its first run on macOS arm64.")
