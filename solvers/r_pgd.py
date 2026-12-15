@@ -13,7 +13,9 @@ with safe_import_context() as import_ctx:
     # Setup the system to allow rpy2 running
     R_FILE = str(Path(__file__).with_suffix('.R'))
     import_func_from_r_file(R_FILE)
-    numpy2ri.activate()
+    robjects.conversion.set_conversion(
+        robjects.default_converter + numpy2ri.converter
+    )
 
 
 class Solver(BaseSolver):

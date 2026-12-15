@@ -1,18 +1,19 @@
+import warnings
+
 from benchopt import BaseSolver
 from benchopt import safe_import_context
 
 
 with safe_import_context() as import_ctx:
-    import scipy
     import numpy as np
-    from cyanure import Regression
+    from scipy import sparse
+    from cyanure.estimators import Lasso
 
 
 class Solver(BaseSolver):
     name = 'Cyanure'
 
-    install_cmd = 'conda'
-    requirements = ['mkl', 'pip::cyanure-mkl']
+    requirements = ['pip::cyanure']
     references = [
         'J. Mairal, "Cyanure: An Open-Source Toolbox for Empirical Risk'
         ' Minimization for Python, C++, and soon more," '
@@ -20,29 +21,25 @@ class Solver(BaseSolver):
     ]
 
     def set_objective(self, X, y, lmbd, fit_intercept):
-        self.X, self.y, self.lmbd = X, y, lmbd
-        self.fit_intercept = fit_intercept
+        # Cyanure needs CSR sparse matrices.
+        self.X = X.tocsr() if sparse.issparse(X) else X
+        self.y, self.fit_intercept = y, fit_intercept
 
-        if (scipy.sparse.issparse(self.X) and
-                scipy.sparse.isspmatrix_csc(self.X)):
-            self.X = scipy.sparse.csr_matrix(self.X)
-
-        n_samples = self.X.shape[0]
-
-        self.solver = Regression(loss='square', penalty='l1',
-                                 fit_intercept=fit_intercept)
-        self.solver_parameter = dict(
-            lambd=self.lmbd / n_samples, solver='auto', it0=1000000,
-            tol=1e-12, verbose=False
+        warnings.filterwarnings('ignore', category=UserWarning)
+        # cyanure averages the loss over samples, so lambda_1 = lmbd / n.
+        self.lasso = Lasso(
+            lambda_1=lmbd / X.shape[0], tol=1e-12, verbose=False,
+            fit_intercept=fit_intercept
         )
 
     def run(self, n_iter):
-        self.solver.fit(self.X, self.y, max_epochs=n_iter,
-                        **self.solver_parameter)
+        self.coef = np.zeros(self.X.shape[1] + self.fit_intercept)
+        if n_iter:
+            self.lasso.max_iter = n_iter
+            self.lasso.fit(self.X, self.y)
+            self.coef = self.lasso.coef_.flatten()
+            if self.fit_intercept:
+                self.coef = np.r_[self.coef, self.lasso.intercept_]
 
     def get_result(self):
-        beta = self.solver.get_weights()
-        if self.fit_intercept:
-            beta, intercept = beta
-            beta = np.r_[beta.flatten(), intercept]
-        return dict(beta=beta)
+        return dict(beta=self.coef)
