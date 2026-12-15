@@ -5,7 +5,8 @@ from benchopt.stopping_criterion import SufficientProgressCriterion
 import numpy as np
 from scipy import sparse
 
-import cudf
+# cudf first: on GPU nodes, cuml fails to find libcuml.so without it.
+import cudf  # noqa: F401
 import cupy as cp
 import cupyx.scipy.sparse as cusparse
 from cuml.linear_model import Lasso
@@ -19,11 +20,7 @@ class Solver(BaseSolver):
     name = "cuml"
 
     install_cmd = "conda"
-    requirements = [
-        "rapidsai::rapids",
-        "nvidia::'cuda-version>=11.4,<=12.8'",
-        "dask-sql", "cupy"
-    ]
+    requirements = ["pip::cuml-cu12"]
 
     parameters = {
         "solver": [
@@ -40,6 +37,8 @@ class Solver(BaseSolver):
     def skip(self):
         if not gpu_available(self):
             return "cuml needs a nvidia GPU"
+        if self.solver == "cd" and getattr(self.dataset_, "sparse", False):
+            return "cuml[cd] does not support sparse data"
         return None
 
     def set_objective(self, X, y, lmbd, fit_intercept):
@@ -52,8 +51,8 @@ class Solver(BaseSolver):
             else:
                 raise ValueError("Non suported sparse format")
         else:
-            self.X = cudf.DataFrame(self.X.astype(np.float32))
-        self.y = cudf.Series(self.y)
+            self.X = cp.asarray(X)
+        self.y = cp.asarray(y)
         self.fit_intercept = fit_intercept
 
         self.lasso = Lasso(
@@ -65,17 +64,14 @@ class Solver(BaseSolver):
         )
 
     def run(self, n_iter):
-        self.lasso.solver_model.max_iter = n_iter
+        self.lasso.max_iter = n_iter
         self.result_lasso = self.lasso.fit(self.X, self.y)
 
     def get_result(self):
-        if isinstance(self.lasso.coef_, cp.ndarray):
-            coef = self.lasso.coef_.get().flatten()
-            if self.lasso.fit_intercept:
-                coef = np.r_[coef, self.lasso.intercept_.get()]
-        else:
-            coef = self.lasso.coef_.to_numpy().flatten()
-            if self.lasso.fit_intercept:
-                coef = np.r_[coef, self.lasso.intercept_.to_numpy()]
-
+        coef = self.lasso.coef_
+        coef = coef.get() if isinstance(coef, cp.ndarray) else coef.to_numpy()
+        coef = coef.flatten()
+        if self.lasso.fit_intercept:
+            # A float or a 0-d array, depending on the cuml version.
+            coef = np.r_[coef, float(self.lasso.intercept_)]
         return dict(beta=coef)

@@ -25,6 +25,9 @@ class Solver(BaseSolver):
     def skip(self):
         if self.gpu and not gpu_available(self):
             return "snapml[gpu=True] needs a GPU to run"
+        if self.objective_.fit_intercept:
+            # snapml penalizes the intercept, as a feature (intercept_scaling).
+            return "snapml penalizes the intercept"
         return None
 
     def set_objective(self, X, y, lmbd, fit_intercept):

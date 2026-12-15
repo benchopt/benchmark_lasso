@@ -15,9 +15,7 @@ class Solver(BaseSolver):
     sampling_strategy = "iteration"
 
     install_cmd = 'conda'
-    requirements = [
-        'pip::git+https://github.com/scikit-learn-contrib/skglm.git'
-    ]
+    requirements = ['pip::skglm']
 
     def set_objective(self, X, y, lmbd, fit_intercept):
         self.X, self.y, self.lmbd = X, y, lmbd

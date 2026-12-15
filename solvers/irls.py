@@ -26,6 +26,8 @@ class Solver(BaseSolver):
         # XXX - not implemented but not too complicated to implement
         if self.objective_.fit_intercept:
             return f"{self.name} does not handle fit_intercept"
+        if getattr(self.dataset_, "sparse", False):
+            return f"{self.name} does not support sparse data"
 
         return None
 

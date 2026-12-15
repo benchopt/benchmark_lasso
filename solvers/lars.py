@@ -17,7 +17,11 @@ class Solver(BaseSolver):
         '"Least Angle Regression", Annals of Statistics, '
         " vol. 32 (2), pp. 407-499 (2004)"
     ]
-    support_sparse = False
+
+    def skip(self):
+        if getattr(self.dataset_, "sparse", False):
+            return "LassoLars does not support sparse data"
+        return None
 
     def set_objective(self, X, y, lmbd, fit_intercept):
         self.X, self.y, self.lmbd = X, y, lmbd

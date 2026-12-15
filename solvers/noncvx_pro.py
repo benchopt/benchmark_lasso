@@ -28,6 +28,8 @@ class Solver(BaseSolver):
     def skip(self):
         if self.objective_.fit_intercept:
             return f"{self.name} does not handle fit_intercept"
+        if getattr(self.dataset_, "large", False):
+            return f"{self.name} forms a dense min(n, p) x min(n, p) matrix"
         return None
 
     def run(self, n_iter):

@@ -43,7 +43,11 @@ class Solver(BaseSolver):
         if sparse.issparse(self.X):
             L = sparse.linalg.svds(self.X, k=1)[1][0] ** 2
         else:
-            L = np.linalg.norm(self.X, ord=2) ** 2
+            # With a column of ones for the intercept (dense X only).
+            A = self.X
+            if self.fit_intercept:
+                A = np.c_[A, np.ones(A.shape[0])]
+            L = np.linalg.norm(A, ord=2) ** 2
 
         if self.restart_strategy == 'greedy':
             beta_param = 1.3 / L

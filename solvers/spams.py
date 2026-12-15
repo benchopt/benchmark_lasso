@@ -11,8 +11,7 @@ class Solver(BaseSolver):
     """
     name = 'spams'
 
-    install_cmd = 'conda'
-    requirements = ['python-spams']
+    requirements = ['pip::spams-bin']
 
     def skip(self):
         if self.objective_.fit_intercept:
@@ -25,15 +24,19 @@ class Solver(BaseSolver):
 
         if scipy.sparse.issparse(self.X):
             if scipy.sparse.isspmatrix_csr(self.X):
-                self.X = scipy.spares.csc_matrix(self.X)
+                self.X = scipy.sparse.csc_matrix(self.X)
         else:
             self.X = np.asfortranarray(self.X)
 
         self.solver_parameter = dict(
-            lambda1=self.lmbd, verbose=True
+            lambda1=self.lmbd, verbose=False
         )
 
     def run(self, n_iter):
+        # spams segfaults with L=0.
+        self.w = np.zeros(self.X.shape[1])
+        if n_iter == 0:
+            return
         y = np.expand_dims(np.asfortranarray(self.y), axis=1)
         if (scipy.sparse.issparse(self.X)):
             W0 = np.zeros((self.X.shape[1], 1), dtype=y.dtype, order="F")

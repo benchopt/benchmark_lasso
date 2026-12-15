@@ -23,9 +23,11 @@ class Solver(BaseSolver):
         # subgradient of the objective. All coefs are 0 when starting, so
         # anything in [-alpha, alpha] is a subgradient of the penalty.
         # The minimal norm subgradient of the objective is thus
-        # soft_thresholding(X.T @ y / len(y), alpha), and its L1 norm is:
+        # soft_thresholding(X.T @ r / len(y), alpha), with r the residual at
+        # glum's start, y centered when it fits the intercept. Its L1 norm is:
+        r = y - y.mean() if fit_intercept else y
         self.tol_scale = np.sum(
-            np.maximum(np.abs(X.T @ y / len(y)) - lmbd / n_samples, 0))
+            np.maximum(np.abs(X.T @ r / len(y)) - lmbd / n_samples, 0))
         self.model = GeneralizedLinearRegressor(
             family='gaussian',
             l1_ratio=1.0,
@@ -40,8 +42,15 @@ class Solver(BaseSolver):
             return "glum forms a dense n_features x n_features hessian"
         return None
 
+    def get_next(self, previous):
+        # Tenfold steps: glum's result stays at 0 for the first few decades of
+        # tol, which would trip the patience of the default schedule.
+        return min(previous / 10, 1)
+
     def run(self, tol):
-        self.model.gradient_tol = self.tol_scale * tol
+        # tol_scale is 0 when lmbd >= lmbd_max, but glum needs a positive tol.
+        tiny = np.finfo(float).tiny
+        self.model.gradient_tol = max(self.tol_scale * tol, tiny)
         self.model.fit(self.X, self.y)
 
     def get_result(self):

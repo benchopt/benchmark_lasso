@@ -3,6 +3,7 @@ from pathlib import Path
 from benchopt import BaseSolver
 
 import numpy as np
+from threadpoolctl import threadpool_limits
 
 from rpy2 import robjects
 from rpy2.robjects import numpy2ri
@@ -20,9 +21,8 @@ class Solver(BaseSolver):
     name = "R-PGD"
 
     install_cmd = 'conda'
-    requirements = ['r-base', 'rpy2']
+    requirements = ['r-base', 'rpy2', 'threadpoolctl']
     sampling_strategy = 'iteration'
-    support_sparse = False
     references = [
         'I. Daubechies, M. Defrise and C. De Mol, '
         '"An iterative thresholding algorithm for linear inverse problems '
@@ -36,6 +36,8 @@ class Solver(BaseSolver):
     def skip(self):
         if self.objective_.fit_intercept:
             return f"{self.name} does not handle fit_intercept"
+        if getattr(self.dataset_, "sparse", False):
+            return f"{self.name} does not support sparse data"
 
         return None
 
@@ -45,9 +47,12 @@ class Solver(BaseSolver):
         self.r_pgd = robjects.r['proximal_gradient_descent']
 
     def run(self, n_iter):
-        coefs = self.r_pgd(
-            self.X, self.y[:, None], self.lmbd,
-            n_iter=n_iter)
+        # R's MKL LAPACK deadlocks in OpenMP regions once another OpenMP
+        # runtime is loaded (e.g. by a previous solver in the same process).
+        with threadpool_limits(limits=1, user_api="blas"):
+            coefs = self.r_pgd(
+                self.X, self.y[:, None], self.lmbd,
+                n_iter=n_iter)
         as_r = robjects.r['as']
         self.w = np.array(as_r(coefs, "vector"))
 

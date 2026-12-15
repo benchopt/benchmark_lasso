@@ -27,7 +27,6 @@ class Solver(BaseSolver):
     references = [
 
     ]
-    support_sparse = True
 
     # We use the tolerance strategy because if maxit is too low and glmnet
     # convergence check fails, it returns an empty model
