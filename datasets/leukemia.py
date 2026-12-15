@@ -1,11 +1,10 @@
 from benchopt import BaseDataset
 
-from benchopt import safe_import_context
+import numpy as np
+from sklearn.datasets import fetch_openml
+from sklearn.preprocessing import LabelBinarizer
 
-
-with safe_import_context() as import_ctx:
-    from sklearn.datasets import fetch_openml
-    from sklearn.preprocessing import LabelBinarizer
+from benchmark_utils.lmbd_cv import get_lmbd_cv
 
 
 class Dataset(BaseDataset):
@@ -28,8 +27,9 @@ class Dataset(BaseDataset):
         # leukemia  data with train + test data (72 samples) and not just
         # the training set.
         X, y = fetch_openml("leukemia", return_X_y=True, parser="auto")
-        X = X.to_numpy()
-        y = LabelBinarizer().fit_transform(y)[:, 0].astype(X.dtype)
-        data = dict(X=X, y=y)
+        # openml now gives integer features.
+        X = X.to_numpy(dtype=np.float64)
+        y = LabelBinarizer().fit_transform(y)[:, 0].astype(np.float64)
+        data = dict(X=X, y=y, lmbd_cv=get_lmbd_cv(self, X, y))
 
         return data

@@ -1,9 +1,8 @@
 from benchopt import BaseDataset
-from benchopt import safe_import_context
 
-with safe_import_context() as import_ctx:
-    # Dependencies of download_libsvm are scikit-learn, download and tqdm
-    from libsvmdata import fetch_libsvm
+from libsvmdata import fetch_libsvm
+
+from benchmark_utils.lmbd_cv import get_lmbd_cv
 
 
 class Dataset(BaseDataset):
@@ -13,19 +12,16 @@ class Dataset(BaseDataset):
     Linguistics Human Language Technologies Conference (2009).
     """
     name = "finance"
-    is_sparse = True
+
+    # Metadata for fast skip
+    # Too many features for the solvers forming a dense hessian.
+    large = True
+    # Sparse features, for the solvers that only support dense ones.
+    sparse = True
 
     install_cmd = 'conda'
     requirements = ['pip::libsvmdata']
 
-    def __init__(self):
-        self.X, self.y = None, None
-
     def get_data(self):
-
-        if self.X is None:
-            self.X, self.y = fetch_libsvm('finance')
-
-        data = dict(X=self.X, y=self.y)
-
-        return data
+        X, y = fetch_libsvm('finance')
+        return dict(X=X, y=y, lmbd_cv=get_lmbd_cv(self, X, y))

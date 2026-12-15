@@ -1,3 +1,4 @@
+import os
 import sys
 import pytest
 
@@ -28,3 +29,14 @@ def check_test_solver_install(solver_class):
         cuda_version = get_cuda_version()
         if cuda_version is None:
             pytest.xfail("Cuml needs a working GPU hardware.")
+
+
+def check_test_dataset_get_data(dataset_class):
+    """Hook called in `test_dataset_get_data`."""
+    if dataset_class.name.lower() == "finance":
+        pytest.skip("Selecting lmbd_cv on 4M features takes hours.")
+    # The real datasets download from external servers: not to make the CI of
+    # each PR depend on them, they only run in the scheduled CI, --runxfail.
+    if os.environ.get("GITHUB_ACTIONS") and dataset_class.name not in (
+            "Simulated", "lars_adversarial"):
+        pytest.xfail("Downloads the data, tested in the scheduled CI.")

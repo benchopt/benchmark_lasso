@@ -1,9 +1,8 @@
-from benchopt import BaseSolver, safe_import_context
+from benchopt import BaseSolver
 from benchopt.stopping_criterion import SufficientProgressCriterion
 
-with safe_import_context() as import_ctx:
-    import numpy as np
-    from sklearn.linear_model import Ridge
+import numpy as np
+from sklearn.linear_model import Ridge
 
 
 class Solver(BaseSolver):
@@ -23,12 +22,12 @@ class Solver(BaseSolver):
     ]
     # see also: https://homepages.laas.fr/vmagron/masmode/Gabriel.pdf
 
-    def skip(self, X, y, lmbd, fit_intercept):
+    def skip(self):
         # XXX - not implemented but not too complicated to implement
-        if fit_intercept:
-            return True, f"{self.name} does not handle fit_intercept"
+        if self.objective_.fit_intercept:
+            return f"{self.name} does not handle fit_intercept"
 
-        return False, None
+        return None
 
     def set_objective(self, X, y, lmbd, fit_intercept):
         self.X, self.y, self.lmbd = X, y, lmbd

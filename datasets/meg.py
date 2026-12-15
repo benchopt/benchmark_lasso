@@ -1,10 +1,9 @@
 from benchopt import BaseDataset
-from benchopt import safe_import_context
 
+from sklearn.datasets import fetch_openml
+import numpy as np
 
-with safe_import_context() as import_ctx:
-    from sklearn.datasets import fetch_openml
-    import numpy as np
+from benchmark_utils.lmbd_cv import get_lmbd_cv
 
 
 class Dataset(BaseDataset):
@@ -26,9 +25,5 @@ class Dataset(BaseDataset):
         return X, y
 
     def get_data(self):
-        try:
-            X, y = self.X, self.y
-        except AttributeError:
-            X, y = self._load_meg_data()
-            self.X, self.y = X, y
-        return dict(X=X, y=y)
+        X, y = self._load_meg_data()
+        return dict(X=X, y=y, lmbd_cv=get_lmbd_cv(self, X, y))

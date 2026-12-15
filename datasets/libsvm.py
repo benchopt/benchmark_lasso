@@ -1,11 +1,12 @@
 from benchopt import BaseDataset
 
-from benchopt import safe_import_context
+from libsvmdata import fetch_libsvm
+from sklearn.preprocessing import StandardScaler
 
+from benchmark_utils.lmbd_cv import get_lmbd_cv
 
-with safe_import_context() as import_ctx:
-    from libsvmdata import fetch_libsvm
-    from sklearn.preprocessing import StandardScaler
+# The sparse datasets, with many features.
+LARGE_SPARSE = ["rcv1.binary"]
 
 
 class Dataset(BaseDataset):
@@ -17,15 +18,23 @@ class Dataset(BaseDataset):
     }
 
     install_cmd = 'conda'
-    requirements = ['pip::git+https://github.com/mathurinm/libsvmdata@main']
+    requirements = ['pip::libsvmdata', 'scikit-learn']
     references = [
         "C. Chang and CJ. Lin, "
         "'ACM transactions on intelligent systems and technology (TIST)', "
         "Acm New York, USA vol 2 (2011)."
     ]
 
-    def __init__(self, dataset="bodyfat"):
-        self.dataset = dataset
+    # Metadata for fast skip: properties, as they depend on the parameters.
+    @property
+    def large(self):
+        """Too many features for the solvers forming a dense hessian."""
+        return self.dataset in LARGE_SPARSE
+
+    @property
+    def sparse(self):
+        """Sparse features, for the solvers that only support dense ones."""
+        return self.dataset in LARGE_SPARSE
 
     def get_data(self):
 
@@ -35,6 +44,6 @@ class Dataset(BaseDataset):
             scaler = StandardScaler()
             X = scaler.fit_transform(X)
 
-        data = dict(X=X, y=y)
+        data = dict(X=X, y=y, lmbd_cv=get_lmbd_cv(self, X, y))
 
         return data

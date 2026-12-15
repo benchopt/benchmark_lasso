@@ -1,12 +1,10 @@
 import warnings
 from benchopt import BaseSolver
-from benchopt import safe_import_context
 from benchopt.stopping_criterion import SufficientProgressCriterion
 
-with safe_import_context() as import_ctx:
-    import numpy as np
-    from glum import GeneralizedLinearRegressor
-    from sklearn.exceptions import ConvergenceWarning
+import numpy as np
+from glum import GeneralizedLinearRegressor
+from sklearn.exceptions import ConvergenceWarning
 
 
 class Solver(BaseSolver):
@@ -37,11 +35,10 @@ class Solver(BaseSolver):
         )
         warnings.filterwarnings('ignore', category=ConvergenceWarning)
 
-    def skip(self, X, y, lmbd, fit_intercept):
-        # glum instantiates a Hessian of size (n_features, n_features)
-        if X.shape[1] > 20_000:
-            return True, "glum does not support n_features >= 20000"
-        return False, None
+    def skip(self):
+        if getattr(self.dataset_, "large", False):
+            return "glum forms a dense n_features x n_features hessian"
+        return None
 
     def run(self, tol):
         self.model.gradient_tol = self.tol_scale * tol

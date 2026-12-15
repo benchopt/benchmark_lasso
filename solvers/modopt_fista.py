@@ -1,15 +1,11 @@
-import numpy as np
-
 from benchopt import BaseSolver
-from benchopt import safe_import_context
 
-
-with safe_import_context() as import_ctx:
-    from scipy import sparse
-    from modopt.opt.algorithms import ForwardBackward
-    from modopt.opt.proximity import SparseThreshold
-    from modopt.opt.linear import Identity
-    from modopt.opt.gradient import GradBasic
+import numpy as np
+from scipy import sparse
+from modopt.opt.algorithms import ForwardBackward
+from modopt.opt.proximity import SparseThreshold
+from modopt.opt.linear import Identity
+from modopt.opt.gradient import GradBasic
 
 
 class Solver(BaseSolver):
@@ -28,10 +24,11 @@ class Solver(BaseSolver):
         ' pp. 100402 (2020)'
     ]
 
-    def skip(self, X, y, lmbd, fit_intercept):
-        if sparse.issparse(X) and fit_intercept:
-            return True, "modopt doesn't support sparse X and fit_intercept"
-        return False, None
+    def skip(self):
+        sparse_X = getattr(self.dataset_, "sparse", False)
+        if sparse_X and self.objective_.fit_intercept:
+            return "modopt doesn't support sparse X and fit_intercept"
+        return None
 
     def set_objective(self, X, y, lmbd, fit_intercept):
         self.X, self.y, self.lmbd = X, y, lmbd

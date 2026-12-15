@@ -1,19 +1,19 @@
 from pathlib import Path
 
 from benchopt import BaseSolver
-from benchopt import safe_import_context
 
-with safe_import_context() as import_ctx:
-    import numpy as np
+import numpy as np
 
-    from rpy2 import robjects
-    from rpy2.robjects import numpy2ri
-    from benchopt.helpers.r_lang import import_func_from_r_file
+from rpy2 import robjects
+from rpy2.robjects import numpy2ri
+from benchopt.helpers.r_lang import import_func_from_r_file
 
-    # Setup the system to allow rpy2 running
-    R_FILE = str(Path(__file__).with_suffix('.R'))
-    import_func_from_r_file(R_FILE)
-    numpy2ri.activate()
+# Setup the system to allow rpy2 running
+R_FILE = str(Path(__file__).with_suffix('.R'))
+import_func_from_r_file(R_FILE)
+robjects.conversion.set_conversion(
+    robjects.default_converter + numpy2ri.converter
+)
 
 
 class Solver(BaseSolver):
@@ -33,11 +33,11 @@ class Solver(BaseSolver):
         'vol. 2, no. 1, pp. 183-202 (2009)'
     ]
 
-    def skip(self, X, y, lmbd, fit_intercept):
-        if fit_intercept:
-            return True, f"{self.name} does not handle fit_intercept"
+    def skip(self):
+        if self.objective_.fit_intercept:
+            return f"{self.name} does not handle fit_intercept"
 
-        return False, None
+        return None
 
     def set_objective(self, X, y, lmbd, fit_intercept):
         self.X, self.y, self.lmbd = X, y, lmbd

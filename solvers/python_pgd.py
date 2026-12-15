@@ -1,8 +1,7 @@
-from benchopt import BaseSolver, safe_import_context
+from benchopt import BaseSolver
 
-with safe_import_context() as import_ctx:
-    import numpy as np
-    from scipy import sparse
+import numpy as np
+from scipy import sparse
 
 
 class Solver(BaseSolver):
@@ -21,12 +20,12 @@ class Solver(BaseSolver):
         'vol. 2, no. 1, pp. 183-202 (2009)'
     ]
 
-    def skip(self, X, y, lmbd, fit_intercept):
+    def skip(self):
         # XXX - not implemented but not too complicated to implement
-        if fit_intercept:
-            return True, f"{self.name} does not handle fit_intercept"
+        if self.objective_.fit_intercept:
+            return f"{self.name} does not handle fit_intercept"
 
-        return False, None
+        return None
 
     def set_objective(self, X, y, lmbd, fit_intercept):
         self.X, self.y, self.lmbd = X, y, lmbd

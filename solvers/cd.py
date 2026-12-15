@@ -1,16 +1,8 @@
 from benchopt import BaseSolver
-from benchopt import safe_import_context
 
-with safe_import_context() as import_ctx:
-    import numpy as np
-    from scipy import sparse
-    from numba import njit
-
-
-if import_ctx.failed_import:
-
-    def njit(f):  # noqa: F811
-        return f
+import numpy as np
+from scipy import sparse
+from numba import njit
 
 
 @njit
@@ -33,12 +25,12 @@ class Solver(BaseSolver):
     install_cmd = 'conda'
     requirements = ['numba']
 
-    def skip(self, X, y, lmbd, fit_intercept):
+    def skip(self):
         # XXX - not implemented but this should be quite easy
-        if fit_intercept:
-            return True, f"{self.name} does not handle fit_intercept"
+        if self.objective_.fit_intercept:
+            return f"{self.name} does not handle fit_intercept"
 
-        return False, None
+        return None
 
     def set_objective(self, X, y, lmbd, fit_intercept):
         self.y, self.lmbd = y, lmbd

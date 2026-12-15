@@ -1,12 +1,10 @@
 from pathlib import Path
-from benchopt import safe_import_context
 
 from benchopt.helpers.julia import JuliaSolver
 from benchopt.helpers.julia import get_jl_interpreter
 from benchopt.helpers.julia import assert_julia_installed
 
-with safe_import_context() as import_ctx:
-    assert_julia_installed()
+assert_julia_installed()
 
 
 # File containing the function to be called from julia
@@ -28,12 +26,12 @@ class Solver(JuliaSolver):
         'vol. 2, no. 1, pp. 183-202 (2009)'
     ]
 
-    def skip(self, X, y, lmbd, fit_intercept):
+    def skip(self):
         # XXX - fit intercept is not yet implemented in julia.jl
-        if fit_intercept:
-            return True, f"{self.name} does not handle fit_intercept"
+        if self.objective_.fit_intercept:
+            return f"{self.name} does not handle fit_intercept"
 
-        return False, None
+        return None
 
     def set_objective(self, X, y, lmbd, fit_intercept):
         self.X, self.y, self.lmbd = X, y, lmbd
